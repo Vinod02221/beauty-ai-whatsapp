@@ -1,17 +1,20 @@
 // src/firebase.js
+
 const admin = require("firebase-admin");
-const path = require("path");
+const dotenv = require("dotenv");
 
-// Path to your service account file
-const serviceAccountPath = path.join(__dirname, "..", "firebase-service-account.json");
+dotenv.config();
 
-// Initialize app only once
+// Initialize Firebase Admin using environment variables
 if (!admin.apps.length) {
   admin.initializeApp({
-    credential: admin.credential.cert(require(serviceAccountPath)),
+    credential: admin.credential.cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+    }),
   });
 }
 
 const db = admin.firestore();
-
 module.exports = db;
